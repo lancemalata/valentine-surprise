@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Surprise</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #ffebf0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            transition: background-color 0.5s ease;
+        }
+
+        #card {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 450px;
+            z-index: 5;
+        }
+
+        h1 {
+            color: #d32f2f;
+            margin-bottom: 30px;
+            font-size: 26px;
+            line-height: 1.4;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            min-height: 60px;
+            position: relative;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.3s;
+        }
+
+        #yesBtn {
+            background-color: #4caf50;
+            color: white;
+            z-index: 10;
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.1);
+            background-color: #43a047;
+        }
+
+        #noBtn {
+            background-color: #f44336;
+            color: white;
+            position: absolute;
+            left: 55%;
+        }
+
+        #final-message {
+            display: none;
+        }
+
+        .valentine-text {
+            color: #c2185b;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .dot {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background-color: #f44336;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="card">
+        <div id="quiz-section">
+            <h1 id="main-question">Will you be my Valentine? ❤️</h1>
+            <div class="btn-container">
+                <button id="yesBtn">Yes</button>
+                <button id="noBtn">No</button>
+            </div>
+        </div>
+
+        <div id="final-message">
+            <p class="valentine-text">You're my Valentine! 💖</p>
+            <p style="margin-top: 15px; color: #666; font-style: italic;">I promise to make it special!</p>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const quizSection = document.getElementById('quiz-section');
+        const finalMessage = document.getElementById('final-message');
+        const mainQuestion = document.getElementById('main-question');
+
+        let chaseCount = 0;
+        let isSecondStage = false;
+
+        // Function to move the "No" button
+        function moveNoButton() {
+            chaseCount++;
+
+            // Explode on the 5th attempt
+            if (chaseCount >= 5) {
+                explode(noBtn);
+                noBtn.style.display = 'none';
+                return;
+            }
+
+            // Move to a random screen position
+            const padding = 100;
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - padding) + (padding/2);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - padding) + (padding/2);
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+        }
+
+        // Event Listeners for No Button
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+
+        // Event Listener for Yes Button
+        yesBtn.addEventListener('click', () => {
+            if (!isSecondStage) {
+                // First click: Change the question
+                mainQuestion.innerHTML = "Are you absolutely sure <br>you want to be mine? ✨";
+                yesBtn.innerHTML = "Yes, I'm sure!";
+                isSecondStage = true;
+                
+                // Slightly change background to show progress
+                document.body.style.backgroundColor = '#fce4ec';
+            } else {
+                // Second click: Show final message
+                quizSection.style.display = 'none';
+                finalMessage.style.display = 'block';
+                document.body.style.backgroundColor = '#f8bbd0';
+            }
+        });
+
+        // Explosion Effect
+        function explode(element) {
+            const rect = element.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 35; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                document.body.appendChild(dot);
+
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 10 + 5;
+                const vx = Math.cos(angle) * velocity;
+                const vy = Math.sin(angle) * velocity;
+
+                dot.style.left = `${centerX}px`;
+                dot.style.top = `${centerY}px`;
+
+                dot.animate([
+                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                    { transform: `translate(${vx * 25}px, ${vy * 25}px) scale(0)`, opacity: 0 }
+                ], {
+                    duration: 900,
+                    easing: 'ease-out'
+                }).onfinish = () => dot.remove();
+            }
+        }
+    </script>
+</body>
+</html>
